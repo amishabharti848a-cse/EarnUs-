@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EarnUs - Post, Connect & Earn</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #0d0f14; color: #e4e6eb; padding-bottom: 75px; }
+    #authScreen {
+      min-height: 100vh; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; padding: 20px;
+      background: radial-gradient(circle at top, #1f1638, #0d0f14 70%);
+    }
+    .auth-card {
+      background: #161922; width: 100%; max-width: 400px; padding: 25px;
+      border-radius: 18px; border: 1px solid #262b38; text-align: center;
+    }
+    .auth-card h1 { color: #a855f7; margin-bottom: 6px; font-size: 30px; }
+    .auth-card p { color: #9aa0a6; font-size: 14px; margin-bottom: 20px; }
+    .auth-tabs { display: flex; margin-bottom: 15px; border-bottom: 1px solid #262b38; }
+    .auth-tab {
+      flex: 1; padding: 10px; border: none; background: none; font-weight: bold;
+      color: #888; cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .auth-tab.active { color: #8ab4f8; border-bottom-color: #8ab4f8; }
+    input, textarea {
+      width: 100%; padding: 12px; margin-bottom: 12px; background: #0d0f14;
+      border: 1px solid #2c3242; border-radius: 10px; font-size: 15px; color: #fff;
+    }
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 10px;
+      background: #6a11cb; color: white; font-size: 15px; font-weight: bold;
+      cursor: pointer; margin-bottom: 10px;
+    }
+    .btn-google { background: #1f2430; color: #fff; border: 1px solid #323949; }
+    .btn-green { background: #138a36; }
+    #appScreen { display: none; }
+    .header {
+      background: #161922; border-bottom: 1px solid #262b38; color: white;
+      padding: 14px 18px; display: flex; justify-content: space-between;
+      align-items: center; position: sticky; top: 0; z-index: 100;
+    }
+    .header h2 { color: #b388ff; font-size: 22px; }
+    .coin-badge {
+      background: #231d3b; color: #ffd54f; padding: 6px 14px;
+      border-radius: 20px; font-weight: bold; font-size: 14px;
+    }
+    .section { display: none; padding: 15px; max-width: 500px; margin: auto; }
+    .section.active { display: block; }
+    .card {
+      background: #161922; padding: 15px; border-radius: 14px;
+      border: 1px solid #242936; margin-bottom: 12px;
+    }
+    .post-user { font-weight: bold; color: #82b1ff; font-size: 14px; margin-bottom: 6px; }
+    .post-text { font-size: 15px; line-height: 1.45; margin-bottom: 12px; color: #e4e6eb; }
+    .like-btn {
+      background: #1e293b; color: #82b1ff; border: none;
+      padding: 6px 14px; border-radius: 20px; font-weight: 600; cursor: pointer;
+    }
+    .task-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid #242936;
+    }
+    .reward-btn {
+      background: #143625; color: #00e676; border: none;
+      padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer;
+    }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #161922;
+      display: flex; justify-content: space-around; padding: 12px 0;
+      border-top: 1px solid #262b38; z-index: 100;
+    }
+    .nav-btn { background: none; border: none; font-size: 13px; font-weight: 600; color: #7c8290; }
+    .nav-btn.active { color: #82b1ff; }
+  </style>
+</head>
+<body>
+  <div id="authScreen">
+    <div class="auth-card">
+      <h1>⚡ EarnUs</h1>
+      <p>Post, connect with friends, and earn real cash!</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuthTab('emailTab', this)">Email</button>
+        <button class="auth-tab" onclick="switchAuthTab('phoneTab', this)">Phone No.</button>
+      </div>
+      <div id="emailTab">
+        <input type="text" id="userNameInput" placeholder="Full Name (for Sign Up)">
+        <input type="email" id="emailInput" placeholder="Enter Email Address">
+        <input type="password" id="passInput" placeholder="Password (min 6 characters)">
+        <button class="btn" onclick="emailLogin()">Login</button>
+        <button class="btn btn-green" onclick="emailSignUp()">Create New Account</button>
+      </div>
+      <div id="phoneTab" style="display:none;">
+        <input type="tel" id="phoneInput" placeholder="+919876543210 (include +91)">
+        <div id="recaptcha-container" style="margin-bottom:10px;"></div>
+        <button class="btn" onclick="sendOTP()">Send OTP</button>
+        <input type="number" id="otpInput" placeholder="Enter 6-digit OTP" style="display:none;">
+        <button class="btn btn-green" id="verifyOtpBtn" onclick="verifyOTP()" style="display:none;">Verify OTP</button>
+      </div>
+      <div style="margin: 12px 0; color: #5f6573; font-size: 13px;">— OR —</div>
+      <button class="btn btn-google" onclick="googleLogin()">Continue with Google</button>
+    </div>
+  </div>
+
+  <div id="appScreen">
+    <div class="header">
+      <h2>⚡ EarnUs</h2>
+      <div class="coin-badge">🪙 <span id="headerCoins">0</span></div>
+    </div>
+    <div id="feedSec" class="section active">
+      <div class="card">
+        <textarea id="postContent" rows="3" placeholder="Share something interesting... (+10 Coins!)"></textarea>
+        <button class="btn" onclick="publishPost()" style="margin-bottom:0;">Publish Post (+10 🪙)</button>
+      </div>
+      <div id="globalFeed"><p style="text-align:center; color:#6c7280;">Loading posts...</p></div>
+    </div>
+    <div id="tasksSec" class="section">
+      <div class="card">
+        <h3 style="margin-bottom:10px;">🎯 Daily Brand Tasks</h3>
+        <div class="task-item">
+          <div><b>Daily Check-in Bonus</b><br><small style="color:#8e94a0;">Free daily login reward</small></div>
+          <button class="reward-btn" onclick="claimDailyBonus()">+25 🪙</button>
+        </div>
+        <div class="task-item">
+          <div><b>Share & Invite Friends</b><br><small style="color:#8e94a0;">Invite friends to earn rewards</small></div>
+          <button class="reward-btn" onclick="copyInvite()">Invite</button>
+        </div>
+      </div>
+    </div>
+    <div id="walletSec" class="section">
+      <div class="card" style="text-align:center;">
+        <p style="color:#8e94a0;">Total Available Balance</p>
+        <h1 style="color:#ffd54f; font-size:38px; margin:8px 0;">🪙 <span id="walletCoins">0</span></h1>
+        <p style="font-size:13px; color:#00e676; margin-bottom:15px;">1000 Coins = ₹10 Real UPI Cash</p>
+        <input type="text" id="upiInput" placeholder="Enter your UPI ID (e.g. name@okaxis)">
+        <button class="btn" onclick="requestWithdraw()">Withdraw (Min 1000 🪙)</button>
+      </div>
+    </div>
+    <div id="profileSec" class="section">
+      <div class="card" style="text-align:center;">
+        <h3 id="profName">User</h3>
+        <p id="profEmail" style="color:#8e94a0; font-size:14px; margin:5px 0 15px;"></p>
+        <p style="background:#0d0f14; border:1px solid #262b38; padding:10px; border-radius:8px; font-size:13px; margin-bottom:15px;">
+          Your Referral Code: <b id="refCode" style="color:#ffd54f;">EARN100</b>
+        </p>
+        <button class="btn" style="background:#c62828;" onclick="logoutUser()">Logout</button>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn active" onclick="openTab('feedSec', this)">🏠 Feed</button>
+      <button class="nav-btn" onclick="openTab('tasksSec', this)">🎯 Tasks</button>
+      <button class="nav-btn" onclick="openTab('walletSec', this)">💰 Wallet</button>
+      <button class="nav-btn" onclick="openTab('profileSec', this)">👤 Profile</button>
+    </div>
+  </div>
+      <script type="module">
+    const u = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4wLw==");
+    const { initializeApp } = await import(u + "firebase-app.js");
+    const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut, updateProfile } = await import(u + "firebase-auth.js");
+    const { getFirestore, doc, setDoc, getDoc, updateDoc, increment, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } = await import(u + "firebase-firestore.js");
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAGD3wdSB3mbWk3wWcSr26HnspVcz17Qls",
+      authDomain: atob("ZWFybnVzLTc3NmQ1LmZpcmViYXNlYXBwLmNvbQ=="),
+      projectId: "earnus-776d5",
+      storageBucket: "earnus-776d5.firebasestorage.app",
+      messagingSenderId: "14161430998",
+      appId: "1:14161430998:web:2ed20db73c64742f0fbc77"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    let currentUser = null, userCoins = 0, confirmationResult = null;
+
+    window.switchAuthTab = (tabId, btn) => {
+      document.getElementById('emailTab').style.display = 'none';
+      document.getElementById('phoneTab').style.display = 'none';
+      document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(tabId).style.display = 'block';
+      btn.classList.add('active');
+    };
+
+    window.openTab = (secId, btn) => {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(secId).classList.add('active');
+      btn.classList.add('active');
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUser = user;
+        document.getElementById('authScreen').style.display = 'none';
+        document.getElementById('appScreen').style.display = 'block';
+        const userRef = doc(db, "users", user.uid);
+        const snap = await getDoc(userRef);
+        if (!snap.exists()) {
+          await setDoc(userRef, {
+            name: user.displayName || (user.email ? user.email.split('@')[0] : user.phoneNumber) || "EarnUs User",
+            email: user.email || user.phoneNumber || "",
+            coins: 50, lastBonus: ""
+          });
+        }
+        onSnapshot(userRef, (docSnap) => {
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            userCoins = data.coins || 0;
+            document.getElementById('headerCoins').innerText = userCoins;
+            document.getElementById('walletCoins').innerText = userCoins;
+            document.getElementById('profName').innerText = data.name;
+            document.getElementById('profEmail').innerText = data.email;
+            document.getElementById('refCode').innerText = "EARN-" + user.uid.slice(0, 5).toUpperCase();
+          }
+        });
+        loadPosts();
+      } else {
+        document.getElementById('authScreen').style.display = 'flex';
+        document.getElementById('appScreen').style.display = 'none';
+      }
+    });
+
+    window.emailSignUp = async () => {
+      const name = document.getElementById('userNameInput').value.trim() || "EarnUs User";
+      const email = document.getElementById('emailInput').value.trim();
+      const pass = document.getElementById('passInput').value;
+      try {
+        const res = await createUserWithEmailAndPassword(auth, email, pass);
+        await updateProfile(res.user, { displayName: name });
+        alert("Account ban gaya! +50 Welcome Coins mile!");
+      } catch (e) { alert(e.message); }
+    };
+
+    window.emailLogin = async () => {
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById('emailInput').value.trim(), document.getElementById('passInput').value);
+      } catch (e) { alert(e.message); }
+    };
+
+    window.googleLogin = async () => {
+      try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+      catch (e) { alert("Google Login ke liye GitHub Pages par live chalayein: " + e.message); }
+    };
+
+    window.sendOTP = async () => {
+      const phone = document.getElementById('phoneInput').value.trim();
+      if (!phone.startsWith('+')) return alert("Number ke aage +91 lagayein!");
+      try {
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { size: 'normal' });
+        confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
+        document.getElementById('otpInput').style.display = 'block';
+        document.getElementById('verifyOtpBtn').style.display = 'block';
+        alert("OTP bhej diya gaya hai!");
+      } catch (e) { alert(e.message); }
+    };
+
+    window.verifyOTP = async () => {
+      try { await confirmationResult.confirm(document.getElementById('otpInput').value.trim()); }
+      catch (e) { alert("Galat OTP!"); }
+    };
+
+    window.logoutUser = () => signOut(auth);
+
+    window.publishPost = async () => {
+      const text = document.getElementById('postContent').value.trim();
+      if (!text) return alert("Pehle kuch likhein!");
+      document.getElementById('postContent').value = '';
+      await addDoc(collection(db, "posts"), {
+        uid: currentUser.uid, author: document.getElementById('profName').innerText,
+        text: text, likes: 0, createdAt: serverTimestamp()
+      });
+      await updateDoc(doc(db, "users", currentUser.uid), { coins: increment(10) });
+      alert("Post live ho gayi! +10 Coins mile!");
+    };
+
+    function loadPosts() {
+      const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        const feed = document.getElementById('globalFeed');
+        feed.innerHTML = snapshot.empty ? '<p style="text-align:center; color:#6c7280;">Pehli post aap dalein!</p>' : '';
+        snapshot.forEach((docSnap) => {
+          const p = docSnap.data();
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = '<div class="post-user">@' + p.author + '</div><div class="post-text">' + p.text + '</div><button class="like-btn" onclick="likePost(\'' + docSnap.id + '\')">❤️ ' + (p.likes || 0) + ' Like (+2 🪙)</button>';
+          feed.appendChild(card);
+        });
+      });
+    }
+
+    window.likePost = async (postId) => {
+      if (localStorage.getItem("liked_" + postId)) return alert("Pehle hi like kar chuki hain!");
+      localStorage.setItem("liked_" + postId, "true");
+      await updateDoc(doc(db, "posts", postId), { likes: increment(1) });
+      await updateDoc(doc(db, "users", currentUser.uid), { coins: increment(2) });
+    };
+
+    window.claimDailyBonus = async () => {
+      const today = new Date().toDateString();
+      const userRef = doc(db, "users", currentUser.uid);
+      const snap = await getDoc(userRef);
+      if (snap.data().lastBonus === today) return alert("Aaj ka bonus le chuki hain!");
+      await updateDoc(userRef, { coins: increment(25), lastBonus: today });
+      alert("Daily Bonus +25 Coins mil gaye!");
+    };
+
+    window.copyInvite = () => {
+      navigator.clipboard.writeText("EarnUs join karein aur code " + document.getElementById('refCode').innerText + " use karein!");
+      alert("Invite message copy ho gaya!");
+    };
+
+    window.requestWithdraw = async () => {
+      const upi = document.getElementById('upiInput').value.trim();
+      if (userCoins < 1000) return alert("Minimum 1000 Coins chahiye!");
+      if (!upi.includes('@')) return alert("Sahi UPI ID daalein!");
+      await addDoc(collection(db, "withdrawals"), { uid: currentUser.uid, upi: upi, coins: 1000, status: "Pending", time: serverTimestamp() });
+      await updateDoc(doc(db, "users", currentUser.uid), { coins: increment(-1000) });
+      alert("Withdrawal Request submit ho gayi!");
+    };
+  </script>
+</body>
+</html>
+
