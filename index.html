@@ -123,8 +123,12 @@
           <button class="reward-btn" onclick="claimDailyBonus()">+25 🪙</button>
         </div>
         <div class="task-item">
-          <div><b>Share & Invite Friends</b><br><small style="color:#8e94a0;">Invite friends to earn rewards</small></div>
+                    <div><b>Share & Invite Friends</b><br><small style="color:#8e94a0;">Invite friends & earn 100 🪙</small></div>
           <button class="reward-btn" onclick="copyInvite()">Invite</button>
+        </div>
+        <div class="task-item" style="display:flex; justify-content:space-between; align-items:center; padding-top:15px; margin-top:15px; border-top:1px solid #262b38;">
+          <div><b>📊 Paid Brand Surveys</b><br><small style="color:#8e94a0;">Complete surveys & earn up to 500 🪙</small></div>
+          <button class="reward-btn" style="background:#7c4dff;" onclick="openSurveys()">Start</button>
         </div>
       </div>
     </div>
@@ -154,7 +158,7 @@
       <button class="nav-btn" onclick="openTab('profileSec', this)">👤 Profile</button>
     </div>
   </div>
-      <script type="module">
+  <script type="module">
     const u = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4wLw==");
     const { initializeApp } = await import(u + "firebase-app.js");
     const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut, updateProfile } = await import(u + "firebase-auth.js");
@@ -173,6 +177,7 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     let currentUser = null, userCoins = 0, confirmationResult = null;
+    const CPX_APP_ID = "PENDING";
 
     window.switchAuthTab = (tabId, btn) => {
       document.getElementById('emailTab').style.display = 'none';
@@ -265,13 +270,21 @@
     window.publishPost = async () => {
       const text = document.getElementById('postContent').value.trim();
       if (!text) return alert("Pehle kuch likhein!");
+      const today = new Date().toDateString();
+      const postKey = "posts_" + currentUser.uid + "_" + today;
+      const count = parseInt(localStorage.getItem(postKey) || "0");
       document.getElementById('postContent').value = '';
       await addDoc(collection(db, "posts"), {
         uid: currentUser.uid, author: document.getElementById('profName').innerText,
         text: text, likes: 0, createdAt: serverTimestamp()
       });
-      await updateDoc(doc(db, "users", currentUser.uid), { coins: increment(10) });
-      alert("Post live ho gayi! +10 Coins mile!");
+      if (count < 3) {
+        localStorage.setItem(postKey, count + 1);
+        await updateDoc(doc(db, "users", currentUser.uid), { coins: increment(10) });
+        alert("Post live ho gayi! +10 Coins mile! (" + (count + 1) + "/3 aaj ke coins)");
+      } else {
+        alert("Post live ho gayi! (Aaj ki 3 coin-posts ki limit poori ho chuki hai)");
+      }
     };
 
     function loadPosts() {
@@ -305,9 +318,20 @@
       alert("Daily Bonus +25 Coins mil gaye!");
     };
 
+    window.openSurveys = () => {
+      if (CPX_APP_ID === "PENDING") {
+        return alert("Surveys abhi verify ho rahe hain! Kuch ghanton mein naye surveys live ho jayenge.");
+      }
+      const userName = encodeURIComponent(document.getElementById('profName').innerText);
+      const baseCpx = atob("aHR0cHM6Ly9vZmZlcnMuY3B4LXJlc2VhcmNoLmNvbS9pbmRleC5waHA/YXBwX2lkPQ==");
+      window.open(baseCpx + CPX_APP_ID + "&ext_user_id=" + currentUser.uid + "&username=" + userName, "_blank");
+    };
+
     window.copyInvite = () => {
-      navigator.clipboard.writeText("EarnUs join karein aur code " + document.getElementById('refCode').innerText + " use karein!");
-      alert("Invite message copy ho gaya!");
+      const code = document.getElementById('refCode').innerText;
+      const appLink = atob("aHR0cHM6Ly9hbWlzaGFiaGFydGk4NDhhLWNzZS5naXRodWIuaW8vRWFyblVzLS8=");
+      navigator.clipboard.writeText("EarnUs App se roz UPI cash kamayein! Mera Referral Code " + code + " use karein aur abhi join karein: " + appLink);
+      alert("Referral link aur code copy ho gaya! WhatsApp par share karein.");
     };
 
     window.requestWithdraw = async () => {
@@ -321,4 +345,3 @@
   </script>
 </body>
 </html>
-
