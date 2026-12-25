@@ -336,10 +336,10 @@
 
     window.requestWithdraw = async () => {
       const upi = document.getElementById('upiInput').value.trim();
-      if (userCoins < 1000) return alert("Minimum 1000 Coins chahiye!");
+      if (userCoins < 5000) return alert("Minimum 5000 Coins chahiye!");
       if (!upi.includes('@')) return alert("Sahi UPI ID daalein!");
-      await addDoc(collection(db, "withdrawals"), { uid: currentUser.uid, upi: upi, coins: 1000, status: "Pending", time: serverTimestamp() });
-      await updateDoc(doc(db, "users", currentUser.uid), { coins: increment(-1000) });
+      await addDoc(collection(db, "withdrawals"), { uid: currentUser.uid, upi: upi, coins: 5000, status: "Pending", time: serverTimestamp() });
+      await updateDoc(doc(db, "users", currentUser.uid), { coins: increment(-5000) });
       alert("Withdrawal Request submit ho gayi!");
     };
   </script>
