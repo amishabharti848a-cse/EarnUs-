@@ -136,9 +136,9 @@
       <div class="card" style="text-align:center;">
         <p style="color:#8e94a0;">Total Available Balance</p>
         <h1 style="color:#ffd54f; font-size:38px; margin:8px 0;">🪙 <span id="walletCoins">0</span></h1>
-        <p style="font-size:13px; color:#00e676; margin-bottom:15px;">1000 Coins = ₹10 Real UPI Cash</p>
+        <p style="font-size:13px; color:#00e676; margin-bottom:15px;">5000 Coins = ₹50 Real UPI Cash</p>
         <input type="text" id="upiInput" placeholder="Enter your UPI ID (e.g. name@okaxis)">
-        <button class="btn" onclick="requestWithdraw()">Withdraw (Min 1000 🪙)</button>
+        <button class="btn" onclick="requestWithdraw()">Withdraw (Min 5000 🪙)</button>
       </div>
     </div>
     <div id="profileSec" class="section">
@@ -162,7 +162,7 @@
     const u = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4wLw==");
     const { initializeApp } = await import(u + "firebase-app.js");
     const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut, updateProfile } = await import(u + "firebase-auth.js");
-    const { getFirestore, doc, setDoc, getDoc, updateDoc, increment, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } = await import(u + "firebase-firestore.js");
+    const { getFirestore, doc, setDoc, getDoc, updateDoc, increment,arrayUnion, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } = await import(u + "firebase-firestore.js");
 
     const firebaseConfig = {
       apiKey: "AIzaSyAGD3wdSB3mbWk3wWcSr26HnspVcz17Qls",
@@ -296,7 +296,9 @@
           const p = docSnap.data();
           const card = document.createElement('div');
           card.className = 'card';
-          card.innerHTML = '<div class="post-user">@' + p.author + '</div><div class="post-text">' + p.text + '</div><button class="like-btn" onclick="likePost(\'' + docSnap.id + '\')">❤️ ' + (p.likes || 0) + ' Like (+2 🪙)</button>';
+ let cHtml = (p.comments || []).map(c => `<div style="font-size:12px; background:#0d0f14; padding:6px 8px; border-radius:6px; margin-top:4px; color:#d1d5db;"><b style="color:#a78bfa;">@${c.user}:</b> ${c.text}</div>`).join('');
+card.innerHTML = '<div class="post-user">@' + p.author + '</div><div class="post-text">' + p.text + '</div><button class="like-btn" onclick="likePost(\'' + docSnap.id + '\')">❤️ ' + (p.likes || 0) + ' Like (+2 🪙)</button><div style="margin-top:10px; border-top:1px solid #262b38; padding-top:8px;">' + cHtml + '<div style="display:flex; gap:6px; margin-top:6px;"><input id="cIn_' + docSnap.id + '" placeholder="Write a comment..." style="margin:0; padding:7px; font-size:12px;"><button onclick="addComment(\'' + docSnap.id + '\')" style="width:auto; padding:7px 12px; font-size:12px; background:#7c4dff;">Send</button></div></div>';
+         
           feed.appendChild(card);
         });
       });
@@ -306,8 +308,17 @@
       if (localStorage.getItem("liked_" + postId)) return alert("Pehle hi like kar chuki hain!");
       localStorage.setItem("liked_" + postId, "true");
       await updateDoc(doc(db, "posts", postId), { likes: increment(1) });
+  
       await updateDoc(doc(db, "users", currentUser.uid), { coins: increment(2) });
     };
+window.addComment = async (postId) => {
+  const inp = document.getElementById('cIn_' + postId);
+  const txt = inp.value.trim();
+  if (!txt) return;
+  const user = document.getElementById('profName').innerText || 'User';
+  inp.value = '';
+  await updateDoc(doc(db, "posts", postId), { comments: arrayUnion({ user: user, text: txt }) });
+};
 
     window.claimDailyBonus = async () => {
       const today = new Date().toDateString();
