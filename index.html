@@ -524,7 +524,7 @@ window.sendAIMessage = async () => {
   chatBox.appendChild(aiDiv);
   chatBox.scrollTop = chatBox.scrollHeight;
 
-  const API_KEY = "AQ.Ab8RN6J6KTJ5Nsnwo9OjXfDalZqy5"+"uAqRsfUZ73uMUt5c2ok6w";
+  const API_KEY = "AQ.Ab8RN6K74PzGj7osSWKzkC"+"rkWR3vytvbbT1Vs9n3DwbHu6o9aw";
   const isMale = window.userGender === 'male';
   const uName = document.getElementById('profName')?.innerText || "Friend";
   const genderInstruction = isMale 
@@ -533,8 +533,9 @@ window.sendAIMessage = async () => {
 
   try {
           const gHost = "generativelanguage" + ".googleapis.com";
-    const apiEndpoint = "https://" + gHost + "/v1beta/models/gemini-2.5-flash:generateContent?key=" + API_KEY;
+    const apiEndpoint = "https://" + gHost + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + API_KEY;
     const res = await fetch(apiEndpoint, {
+      method: "POST",
 
 
       headers: { "Content-Type": "application/json" },
@@ -546,12 +547,18 @@ window.sendAIMessage = async () => {
         }]
       })
     });
-    const data = await res.json();
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, could not generate a response right now.";
-    aiDiv.innerText = reply;
+        const data = await res.json();
+    if (data.error) {
+      aiDiv.innerText = "API Error: " + data.error.message;
+    } else {
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "No reply received.";
+      aiDiv.innerText = reply;
+    }
   } catch (e) {
-    aiDiv.innerText = "Network error! Please check your internet connection.";
+    aiDiv.innerText = "Error: " + e.message;
   }
+
+    
   chatBox.scrollTop = chatBox.scrollHeight;
 };
 
