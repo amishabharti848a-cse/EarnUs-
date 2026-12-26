@@ -244,21 +244,31 @@
 </div>
 
 <div id="aiSec" class="section">
-    <div class="card">
-        <h3 style="color:#a855f7; margin-bottom:10px;">🤖 EarnUs AI Assistant</h3>
-        
-        <div id="aiChatBox" style="height:300px; overflow-y:auto; background:#0d0f14; border:1px solid #262b38; border-radius:12px; padding:12px; margin-bottom:12px; display:flex; flex-direction:column; gap:10px;">
-            <div style="background:#1e293b; color:#e4e4e7; padding:10px 14px; border-radius:12px; align-self:flex-start; max-width:85%; font-size:14px;">
-                Hi! मैं EarnUs AI हूँ। मैं आपकी क्या मदद कर सकता हूँ?
-            </div>
-        </div>
+  <div class="card" style="background: linear-gradient(180deg, #2a1647 0%, #161922 100%); border-radius: 24px; padding: 18px; text-align: center;">
+    <div style="width: 72px; height: 72px; border-radius: 50%; background: radial-gradient(circle, #c084fc, #7e22ce); margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 36px; box-shadow: 0 0 20px rgba(168,85,247,0.6); border: 2px solid #e9d5ff;">🤖</div>
+    <h3 id="aiGreeting" style="font-size: 19px; color: white; margin-bottom: 4px;">Hi Friend! 👋</h3>
+    <p style="color: #c4b5fd; font-size: 13px; margin-bottom: 14px;">Ask me anything...</p>
 
-        <div style="display:flex; gap:8px;">
-            <input type="text" id="aiInput" placeholder="यहाँ अपना सवाल लिखें..." style="margin-bottom:0; flex:1;">
-            <button class="btn" onclick="sendAIMessage()" style="width:auto; padding:0 18px; margin-bottom:0;">Send</button>
-        </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;">
+      <button onclick="quickAIPrompt('Give me effective study tips and a daily schedule')" style="background: rgba(168,85,247,0.18); border: 1px solid #9333ea; color: #e9d5ff; padding: 9px; border-radius: 12px; font-size: 12px; font-weight: bold; cursor: pointer;">📚 Study Help</button>
+      <button onclick="quickAIPrompt('How can I earn more coins on the EarnUs app?')" style="background: rgba(168,85,247,0.18); border: 1px solid #9333ea; color: #e9d5ff; padding: 9px; border-radius: 12px; font-size: 12px; font-weight: bold; cursor: pointer;">💡 App Tips</button>
+      <button onclick="quickAIPrompt('Share a strong motivational quote and life advice')" style="background: rgba(168,85,247,0.18); border: 1px solid #9333ea; color: #e9d5ff; padding: 9px; border-radius: 12px; font-size: 12px; font-weight: bold; cursor: pointer;">🔥 Motivation</button>
+      <button onclick="quickAIPrompt('Tell me about useful modern AI and tech tools')" style="background: rgba(168,85,247,0.18); border: 1px solid #9333ea; color: #e9d5ff; padding: 9px; border-radius: 12px; font-size: 12px; font-weight: bold; cursor: pointer;">💻 Tech Guide</button>
     </div>
+
+    <div id="aiChatBox" style="height: 240px; overflow-y: auto; background: #0d0f14; border: 1px solid #2c3242; border-radius: 16px; padding: 12px; text-align: left; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px;">
+      <div style="background: #1e293b; color: white; padding: 10px 12px; border-radius: 14px; font-size: 13px; max-width: 85%;">
+        Hello! I am EarnUs AI. Tap a quick topic above or type your question below.
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 8px;">
+      <input type="text" id="aiInput" placeholder="Type your question..." style="flex: 1; background: #0d0f14; border: 1px solid #4c1d95; color: white; padding: 11px 14px; border-radius: 14px; outline: none; font-size: 14px;">
+      <button onclick="sendAIMessage()" style="background: linear-gradient(90deg, #9333ea, #c084fc); border: none; color: white; padding: 0 18px; border-radius: 14px; font-weight: bold; cursor: pointer;">➤</button>
+    </div>
+  </div>
 </div>
+
 
     <div class="bottom-nav">
       <button class="nav-btn active" onclick="openTab('feedSec', this)">🏠 Feed</button>
@@ -490,26 +500,61 @@ window.addComment = async (postId) => {
       await updateDoc(doc(db, "users", currentUser.uid), { coins: increment(-5000) });
       alert("Withdrawal Request submit ho gayi!");
     };
-            window.sendAIMessage = async () => {
-      const input = document.getElementById('aiInput');
-      const chatBox = document.getElementById('aiChatBox');
-      const text = input.value.trim();
-      if (!text) return;
+  window.quickAIPrompt = (msg) => {
+  document.getElementById('aiInput').value = msg;
+  sendAIMessage();
+};
 
-      const userDiv = document.createElement('div');
-      userDiv.style.cssText = "background:#6a11cb; color:#fff; padding:8px 12px; border-radius:10px; margin:5px 0; align-self:flex-end; max-width:80%;";
-      userDiv.textContent = text;
-      chatBox.appendChild(userDiv);
-      input.value = '';
-      chatBox.scrollTop = chatBox.scrollHeight;
+window.sendAIMessage = async () => {
+  const input = document.getElementById('aiInput');
+  const chatBox = document.getElementById('aiChatBox');
+  const text = input.value.trim();
+  if (!text) return;
 
-      const aiDiv = document.createElement('div');
-      aiDiv.style.cssText = "background:#1e293b; color:#fff; padding:8px 12px; border-radius:10px; margin:5px 0; align-self:flex-start; max-width:80%;";
-      aiDiv.textContent = "AI सोच रहा है...";
-      chatBox.appendChild(aiDiv);
-      chatBox.scrollTop = chatBox.scrollHeight;
+  const userDiv = document.createElement('div');
+  userDiv.style.cssText = "background: linear-gradient(90deg, #7e22ce, #a855f7); color: white; padding: 10px 14px; border-radius: 14px; align-self: flex-end; max-width: 82%; font-size: 13px;";
+  userDiv.textContent = text;
+  chatBox.appendChild(userDiv);
+  input.value = '';
+  chatBox.scrollTop = chatBox.scrollHeight;
 
-      const API_KEY = "AQ.Ab8RN6J6KTJ5Nsnwo9OjXfDalZqy5"+"uAqRsfUZ73uMUt5c2ok6w";
+  const aiDiv = document.createElement('div');
+  aiDiv.style.cssText = "background: #1e293b; color: #e2e8f0; padding: 10px 14px; border-radius: 14px; align-self: flex-start; max-width: 85%; font-size: 13px;";
+  aiDiv.textContent = "Thinking...";
+  chatBox.appendChild(aiDiv);
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  const API_KEY = "AQ.Ab8RN6J6KTJ5Nsnwo9OjXfDalZqy5"+"uAqRsfUZ73uMUt5c2ok6w";
+  const isMale = window.userGender === 'male';
+  const uName = document.getElementById('profName')?.innerText || "Friend";
+  const genderInstruction = isMale 
+    ? `User is Male named ${uName}. Speak to him naturally as a guy using masculine tone/grammar.`
+    : `User is Female named ${uName}. Speak to her politely using feminine tone/grammar.`;
+
+  try {
+          const gHost = "generativelanguage" + ".googleapis.com";
+    const apiEndpoint = "https://" + gHost + "/v1beta/models/gemini-2.5-flash:generateContent?key=" + API_KEY;
+    const res = await fetch(apiEndpoint, {
+
+
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{
+          parts: [{
+            text: `System Instruction: You are EarnUs AI Assistant. ${genderInstruction} Reply in the same language the user asks in (English or Hinglish). Keep responses concise, helpful, and friendly.\n\nUser Question: ${text}`
+          }]
+        }]
+      })
+    });
+    const data = await res.json();
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, could not generate a response right now.";
+    aiDiv.innerText = reply;
+  } catch (e) {
+    aiDiv.innerText = "Network error! Please check your internet connection.";
+  }
+  chatBox.scrollTop = chatBox.scrollHeight;
+};
+
       // --- FOLLOW & OTHER PROFILE SYSTEM ---
 window.viewUserProfile = async (targetUid) => {
   if (!targetUid || targetUid === "undefined") {
@@ -568,33 +613,7 @@ window.toggleFollow = async (targetUid, isFollowing) => {
 };
 
         
-      const domain = "generativelanguage" + ".googleapis.com";
-      const apiUrl = "https://" + domain + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + API_KEY;
-
-      try {
-        const response = await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-                        systemInstruction: {
-              parts: [{ text: "You are the official EarnUs AI Assistant, created specifically for the EarnUs app. Help users understand how to post on the Feed, complete Tasks to earn coins, and manage their Wallet. Always give short, friendly, and helpful answers in clear English (or the user's language). If asked who created you, say you were created for the EarnUs app." }]
-            },
-
-            contents: [{ parts: [{ text: text }] }]
-          })
-        });
-
-        const data = await response.json();
-        if (data.candidates && data.candidates[0]) {
-          aiDiv.textContent = data.candidates[0].content.parts[0].text;
-        } else {
-          aiDiv.textContent = "Error: " + (data.error ? data.error.message : "जवाब नहीं मिला");
-        }
-      } catch (error) {
-        aiDiv.textContent = "Network Error: इंटरनेट या API Key जांचें।";
-      }
-      chatBox.scrollTop = chatBox.scrollHeight;
-    };
+      
 // --- FOLLOW & OTHER PROFILE SYSTEM ---
 window.viewUserProfile = async (targetUid) => {
   if (!targetUid || targetUid === "undefined") {
