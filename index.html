@@ -109,6 +109,12 @@
       <div class="coin-badge">🪙 <span id="headerCoins">0</span></div>
     </div>
     <div id="feedSec" class="section active">
+        <!-- User Search Bar -->
+  <div class="card" style="padding:12px; margin-bottom:12px; background:#161922; border-radius:16px;">
+    <input type="text" id="userSearchInput" onkeyup="searchUsers(this.value)" placeholder="🔍 Search friends by name..." style="width:100%; background:#0d0f14; border:1px solid #2c3242; color:white; padding:10px 14px; border-radius:12px; outline:none; font-size:14px;">
+    <div id="userSearchResults" style="margin-top:8px; display:none;"></div>
+  </div>
+
       <div class="card">
         <textarea id="postContent" rows="3" placeholder="Share something interesting... (+10 Coins!)"></textarea>
         <button class="btn" onclick="publishPost()" style="margin-bottom:0;">Publish Post (+10 🪙)</button>
@@ -142,22 +148,108 @@
       </div>
     </div>
     <div id="profileSec" class="section">
-      <div class="card" style="text-align:center;">
-        <h3 id="profName">User</h3>
-        <p id="profEmail" style="color:#8e94a0; font-size:14px; margin:5px 0 15px;"></p>
-        <p style="background:#0d0f14; border:1px solid #262b38; padding:10px; border-radius:8px; font-size:13px; margin-bottom:15px;">
-          Your Referral Code: <b id="refCode" style="color:#ffd54f;">EARN100</b>
-        </p>
-        <button class="btn" style="background:#c62828;" onclick="logoutUser()">Logout</button>
+  <div class="card" style="background: linear-gradient(180deg, #2a1647 0%, #161922 100%); text-align:center; border-radius:24px; padding:25px 15px;">
+    <div style="width:80px; height:80px; border-radius:50%; background:#a855f7; margin:5px auto 12px; display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:bold; color:white; border:3px solid #d8b4fe;" id="myAvatar">A</div>
+    
+    <h3 id="profName" style="font-size:20px;">User</h3>
+    <p id="profEmail" style="color:#a1a1aa; font-size:13px; margin-bottom:18px;">email@example.com</p>
+
+    <!-- My Followers & Following Count (Clickable) -->
+    <div style="display:flex; justify-content:space-around; background:rgba(0,0,0,0.3); padding:12px; border-radius:16px; margin-bottom:18px;">
+      <div onclick="showFollowList('followers')" style="cursor:pointer;">
+        <b id="myFollowersCount" style="font-size:18px; color:white;">0</b><br>
+        <small style="color:#9aa0a6;">Followers ▾</small>
+      </div>
+      <div onclick="showFollowList('following')" style="cursor:pointer;">
+        <b id="myFollowingCount" style="font-size:18px; color:white;">0</b><br>
+        <small style="color:#9aa0a6;">Following ▾</small>
       </div>
     </div>
+
+    <!-- Followers / Following List Box -->
+    <div id="followListBox" style="display:none; background:rgba(0,0,0,0.4); border-radius:16px; padding:12px; margin-bottom:15px; text-align:left;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <b id="followListTitle" style="color:#d8b4fe; font-size:14px;">List</b>
+        <span onclick="document.getElementById('followListBox').style.display='none'" style="cursor:pointer; color:#9aa0a6; font-size:12px;">✕ Close</span>
+      </div>
+      <div id="followListItems" style="max-height:150px; overflow-y:auto;"></div>
+    </div>
+
+    <p style="background:#0d0f14; border:1px dashed #2c3242; padding:10px; border-radius:12px; font-size:13px; margin-bottom:15px;">
+          <!-- Instagram-style Username with Suggestions -->
+    <div style="background:#0d0f14; border:1px solid #2c3242; padding:12px; border-radius:14px; margin-bottom:12px; text-align:left;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <small style="color:#a855f7; font-weight:bold;">Username (Apna naam khud chunein)</small>
+        <small onclick="suggestUsernames()" style="color:#c084fc; cursor:pointer; text-decoration:underline;">✨ Suggest</small>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <input type="text" id="newUsernameInput" placeholder="e.g. anjali_queen" style="flex:1; background:#161922; border:1px solid #2c3242; color:white; padding:8px 10px; border-radius:10px; font-size:13px; outline:none;">
+        <button onclick="updateMyUsername()" style="background:linear-gradient(90deg, #9333ea, #c084fc); border:none; color:white; padding:8px 14px; border-radius:10px; font-weight:bold; font-size:13px; cursor:pointer;">Save</button>
+      </div>
+      <!-- Suggested Chips -->
+      <div id="usernameSuggestions" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+    </div>
+
+    <!-- Change Password Box -->
+        <!-- Gender Selection -->
+    <div style="background:#0d0f14; border:1px solid #2c3242; padding:12px; border-radius:14px; margin-bottom:15px; text-align:left;">
+      <small style="color:#a855f7; font-weight:bold;">Select Gender (AI aapke hisab se baat karega)</small>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button id="btnMale" onclick="setMyGender('male')" style="flex:1; background:#161922; border:1px solid #2c3242; color:white; padding:8px; border-radius:10px; font-weight:bold; cursor:pointer;">👦 Male</button>
+        <button id="btnFemale" onclick="setMyGender('female')" style="flex:1; background:#161922; border:1px solid #2c3242; color:white; padding:8px; border-radius:10px; font-weight:bold; cursor:pointer;">👧 Female</button>
+      </div>
+    </div>
+
+    <div style="background:#0d0f14; border:1px solid #2c3242; padding:12px; border-radius:14px; margin-bottom:15px; text-align:left;">
+      <small style="color:#a855f7; font-weight:bold;">Account Password</small>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <input type="password" id="newPassInput" placeholder="Naya password (kam se kam 6 akshar)" style="flex:1; background:#161922; border:1px solid #2c3242; color:white; padding:8px 10px; border-radius:10px; font-size:13px; outline:none;">
+        <button onclick="changeMyPassword()" style="background:#2c3242; border:1px solid #a855f7; color:#d8b4fe; padding:8px 12px; border-radius:10px; font-weight:bold; font-size:12px; cursor:pointer;">Update</button>
+      </div>
+    </div>
+
+      Your Referral Code: <b id="refCode" style="color:#a855f7;">...</b>
+    </p>
+    <button class="btn" style="background:#dc2626; border-radius:25px;" onclick="logoutUser()">Logout</button>
+  </div>
+</div>
+
+
+    <!-- Other User Profile Modal/Section -->
+<div id="userProfileSec" class="section">
+  <div class="card" style="background: linear-gradient(180deg, #2a1647 0%, #161922 100%); text-align:center; border-radius:24px; padding:25px 15px;">
+    <button onclick="openTab('feedSec', document.querySelector('.nav-btn'))" style="float:left; background:rgba(255,255,255,0.1); border:none; color:white; padding:6px 12px; border-radius:12px; cursor:pointer;">← Back</button>
+    <div style="clear:both;"></div>
+    
+    <div style="width:80px; height:80px; border-radius:50%; background:#a855f7; margin:10px auto; display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:bold; color:white; border:3px solid #d8b4fe;" id="otherAvatar">U</div>
+    
+    <h3 id="otherProfName" style="font-size:20px; margin-top:8px;">User Name</h3>
+    <p style="color:#a1a1aa; font-size:13px; margin-bottom:18px;">EarnUs Creator ✨</p>
+    
+    <!-- Followers & Following Count (Mockup Design) -->
+    <div style="display:flex; justify-content:space-around; background:rgba(0,0,0,0.3); padding:12px; border-radius:16px; margin-bottom:18px;">
+      <div>
+        <b id="otherFollowersCount" style="font-size:18px; color:white;">0</b><br>
+        <small style="color:#9aa0a6;">Followers</small>
+      </div>
+      <div>
+        <b id="otherFollowingCount" style="font-size:18px; color:white;">0</b><br>
+        <small style="color:#9aa0a6;">Following</small>
+      </div>
+    </div>
+
+    <!-- Follow / Unfollow Button -->
+    <button id="followToggleBtn" class="btn" style="background:linear-gradient(90deg, #9333ea, #c084fc); border-radius:25px; font-weight:bold; font-size:15px;">Follow</button>
+  </div>
+</div>
+
 <div id="aiSec" class="section">
     <div class="card">
         <h3 style="color:#a855f7; margin-bottom:10px;">🤖 EarnUs AI Assistant</h3>
         
         <div id="aiChatBox" style="height:300px; overflow-y:auto; background:#0d0f14; border:1px solid #262b38; border-radius:12px; padding:12px; margin-bottom:12px; display:flex; flex-direction:column; gap:10px;">
             <div style="background:#1e293b; color:#e4e4e7; padding:10px 14px; border-radius:12px; align-self:flex-start; max-width:85%; font-size:14px;">
-                नमस्ते! मैं EarnUs AI हूँ। मैं आपकी क्या मदद कर सकता हूँ?
+                Hi! मैं EarnUs AI हूँ। मैं आपकी क्या मदद कर सकता हूँ?
             </div>
         </div>
 
@@ -181,8 +273,8 @@
   <script type="module">
     const u = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4wLw==");
     const { initializeApp } = await import(u + "firebase-app.js");
-    const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut, updateProfile } = await import(u + "firebase-auth.js");
-    const { getFirestore, doc, setDoc, getDoc, updateDoc, increment,arrayUnion, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } = await import(u + "firebase-firestore.js");
+    const { getAuth,updatePassword, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut, updateProfile } = await import(u + "firebase-auth.js");
+    const { getFirestore, doc, setDoc, getDoc,getDocs, updateDoc, increment,arrayUnion, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } = await import(u + "firebase-firestore.js");
 
     const firebaseConfig = {
       apiKey: "AIzaSyAGD3wdSB3mbWk3wWcSr26HnspVcz17Qls",
@@ -237,6 +329,15 @@
             document.getElementById('profName').innerText = data.name;
             document.getElementById('profEmail').innerText = data.email;
             document.getElementById('refCode').innerText = "EARN-" + user.uid.slice(0, 5).toUpperCase();
+            document.getElementById('myAvatar').innerText = (data.name || "U").charAt(0).toUpperCase();
+document.getElementById('myFollowersCount').innerText = (data.followers || []).length;
+document.getElementById('myFollowingCount').innerText = (data.following || []).length;
+ window.userGender = data.gender || 'female';
+document.getElementById('btnMale').style.borderColor = window.userGender === 'male' ? '#a855f7' : '#2c3242';
+document.getElementById('btnMale').style.background = window.userGender === 'male' ? '#2a1647' : '#161922';
+document.getElementById('btnFemale').style.borderColor = window.userGender === 'female' ? '#a855f7' : '#2c3242';
+document.getElementById('btnFemale').style.background = window.userGender === 'female' ? '#2a1647' : '#161922';
+           
           }
         });
         loadPosts();
@@ -308,21 +409,37 @@
     };
 
     function loadPosts() {
-      const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
-      onSnapshot(q, (snapshot) => {
-        const feed = document.getElementById('globalFeed');
-        feed.innerHTML = snapshot.empty ? '<p style="text-align:center; color:#6c7280;">Pehli post aap dalein!</p>' : '';
-        snapshot.forEach((docSnap) => {
-          const p = docSnap.data();
-          const card = document.createElement('div');
-          card.className = 'card';
- let cHtml = (p.comments || []).map(c => `<div style="font-size:12px; background:#0d0f14; padding:6px 8px; border-radius:6px; margin-top:4px; color:#d1d5db;"><b style="color:#a78bfa;">@${c.user}:</b> ${c.text}</div>`).join('');
-card.innerHTML = '<div class="post-user">@' + p.author + '</div><div class="post-text">' + p.text + '</div><button class="like-btn" onclick="likePost(\'' + docSnap.id + '\')">❤️ ' + (p.likes || 0) + ' Like (+2 🪙)</button><div style="margin-top:10px; border-top:1px solid #262b38; padding-top:8px;">' + cHtml + '<div style="display:flex; gap:6px; margin-top:6px;"><input id="cIn_' + docSnap.id + '" placeholder="Write a comment..." style="margin:0; padding:7px; font-size:12px;"><button onclick="addComment(\'' + docSnap.id + '\')" style="width:auto; padding:7px 12px; font-size:12px; background:#7c4dff;">Send</button></div></div>';
-         
-          feed.appendChild(card);
-        });
-      });
-    }
+  const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+  onSnapshot(q, (snapshot) => {
+    const feed = document.getElementById('globalFeed');
+    feed.innerHTML = snapshot.empty ? '<p style="text-align:center; color:#6c7280;">Pehli post aap dalein!</p>' : '';
+    snapshot.forEach((docSnap) => {
+      const p = docSnap.data();
+      const card = document.createElement('div');
+      card.className = 'card';
+      
+      let cHtml = (p.comments || []).map(c => 
+        `<div style="font-size:12px; background:#0d0f14; padding:6px 8px; border-radius:6px; margin-bottom:4px;"><b>@${c.user}:</b> ${c.text}</div>`
+      ).join('');
+
+      card.innerHTML = `
+        <div class="post-user" data-uid="${p.uid || ''}" onclick="viewUserProfile(this.dataset.uid)" style="cursor:pointer; text-decoration:underline;">@${p.author}</div>
+        <div class="post-text">${p.text}</div>
+        <div class="post-actions">
+          <button class="act-btn" onclick="likePost('${docSnap.id}')">❤️ ${p.likes || 0} Like (+2 🪙)</button>
+        </div>
+        <div class="cmt-box">
+          ${cHtml}
+          <div class="cmt-inp-row">
+            <input type="text" id="cIn_${docSnap.id}" placeholder="Write a comment...">
+            <button onclick="addComment('${docSnap.id}')">Send</button>
+          </div>
+        </div>
+      `;
+      feed.appendChild(card);
+    });
+  });
+}
 
     window.likePost = async (postId) => {
       if (localStorage.getItem("liked_" + postId)) return alert("Pehle hi like kar chuki hain!");
@@ -393,6 +510,64 @@ window.addComment = async (postId) => {
       chatBox.scrollTop = chatBox.scrollHeight;
 
       const API_KEY = "AQ.Ab8RN6J6KTJ5Nsnwo9OjXfDalZqy5"+"uAqRsfUZ73uMUt5c2ok6w";
+      // --- FOLLOW & OTHER PROFILE SYSTEM ---
+window.viewUserProfile = async (targetUid) => {
+  if (!targetUid || targetUid === "undefined") {
+    return alert("Ye demo post hai, kisi real user ke @naam par click karein!");
+  }
+  if (targetUid === currentUser.uid) {
+    return openTab('profileSec', document.querySelectorAll('.nav-btn')[3]);
+  }
+
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('userProfileSec').classList.add('active');
+
+  const targetRef = doc(db, "users", targetUid);
+  onSnapshot(targetRef, (snap) => {
+    if (snap.exists()) {
+      const uData = snap.data();
+      const name = uData.name || "User";
+      document.getElementById('otherProfName').innerText = name;
+      document.getElementById('otherAvatar').innerText = name.charAt(0).toUpperCase();
+      
+      const followers = uData.followers || [];
+      const following = uData.following || [];
+      document.getElementById('otherFollowersCount').innerText = followers.length;
+      document.getElementById('otherFollowingCount').innerText = following.length;
+
+      const btn = document.getElementById('followToggleBtn');
+      const isFollowing = followers.includes(currentUser.uid);
+      btn.innerText = isFollowing ? "Following ✓" : "Follow";
+      btn.style.background = isFollowing ? "#2c3242" : "linear-gradient(90deg, #9333ea, #c084fc)";
+      
+      btn.onclick = () => toggleFollow(targetUid, isFollowing);
+    }
+  });
+};
+
+window.toggleFollow = async (targetUid, isFollowing) => {
+  const myRef = doc(db, "users", currentUser.uid);
+  const targetRef = doc(db, "users", targetUid);
+  
+  const mySnap = await getDoc(myRef);
+  const targetSnap = await getDoc(targetRef);
+  
+  let myFollowing = mySnap.data().following || [];
+  let targetFollowers = targetSnap.data().followers || [];
+
+  if (isFollowing) {
+    myFollowing = myFollowing.filter(id => id !== targetUid);
+    targetFollowers = targetFollowers.filter(id => id !== currentUser.uid);
+  } else {
+    if (!myFollowing.includes(targetUid)) myFollowing.push(targetUid);
+    if (!targetFollowers.includes(currentUser.uid)) targetFollowers.push(currentUser.uid);
+  }
+
+  await updateDoc(myRef, { following: myFollowing });
+  await updateDoc(targetRef, { followers: targetFollowers });
+};
+
+        
       const domain = "generativelanguage" + ".googleapis.com";
       const apiUrl = "https://" + domain + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + API_KEY;
 
@@ -420,8 +595,194 @@ window.addComment = async (postId) => {
       }
       chatBox.scrollTop = chatBox.scrollHeight;
     };
+// --- FOLLOW & OTHER PROFILE SYSTEM ---
+window.viewUserProfile = async (targetUid) => {
+  if (!targetUid || targetUid === "undefined") {
+    return alert("Ye demo post hai, kisi real user ke @naam par click karein!");
+  }
+  if (targetUid === currentUser.uid) {
+    return openTab('profileSec', document.querySelectorAll('.nav-btn')[3]);
+  }
 
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('userProfileSec').classList.add('active');
+
+  const targetRef = doc(db, "users", targetUid);
+  onSnapshot(targetRef, (snap) => {
+    if (snap.exists()) {
+      const uData = snap.data();
+      const name = uData.name || "User";
+      document.getElementById('otherProfName').innerText = name;
+      document.getElementById('otherAvatar').innerText = name.charAt(0).toUpperCase();
       
+      const followers = uData.followers || [];
+      const following = uData.following || [];
+      document.getElementById('otherFollowersCount').innerText = followers.length;
+      document.getElementById('otherFollowingCount').innerText = following.length;
+
+      const btn = document.getElementById('followToggleBtn');
+      const isFollowing = followers.includes(currentUser.uid);
+      btn.innerText = isFollowing ? "Following ✓" : "Follow";
+      btn.style.background = isFollowing ? "#2c3242" : "linear-gradient(90deg, #9333ea, #c084fc)";
+      
+      btn.onclick = () => toggleFollow(targetUid, isFollowing);
+    }
+  });
+};
+
+window.toggleFollow = async (targetUid, isFollowing) => {
+  if (!targetUid) return;
+  const myRef = doc(db, "users", currentUser.uid);
+  const targetRef = doc(db, "users", targetUid);
+  
+  const mySnap = await getDoc(myRef);
+  const targetSnap = await getDoc(targetRef);
+  
+  let myFollowing = (mySnap.exists() && mySnap.data().following) ? mySnap.data().following : [];
+  let targetFollowers = (targetSnap.exists() && targetSnap.data().followers) ? targetSnap.data().followers : [];
+
+  if (isFollowing) {
+    myFollowing = myFollowing.filter(id => id !== targetUid);
+    targetFollowers = targetFollowers.filter(id => id !== currentUser.uid);
+  } else {
+    if (!myFollowing.includes(targetUid)) myFollowing.push(targetUid);
+    if (!targetFollowers.includes(currentUser.uid)) targetFollowers.push(currentUser.uid);
+  }
+
+  await updateDoc(myRef, { following: myFollowing });
+  if (targetSnap.exists()) {
+    await updateDoc(targetRef, { followers: targetFollowers });
+  } else {
+    await setDoc(targetRef, { name: document.getElementById('otherProfName').innerText, followers: targetFollowers, following: [] }, { merge: true });
+  }
+};
+
+window.showFollowList = async (type) => {
+  const box = document.getElementById('followListBox');
+  const title = document.getElementById('followListTitle');
+  const listDiv = document.getElementById('followListItems');
+  
+  box.style.display = 'block';
+  title.innerText = type === 'followers' ? 'My Followers' : 'Following';
+  listDiv.innerHTML = '<small style="color:#9aa0a6;">Loading...</small>';
+
+  const mySnap = await getDoc(doc(db, "users", currentUser.uid));
+  const uids = (mySnap.exists() && mySnap.data()[type]) ? mySnap.data()[type] : [];
+
+  if (uids.length === 0) {
+    listDiv.innerHTML = '<small style="color:#9aa0a6;">Abhi koi nahi hai.</small>';
+    return;
+  }
+
+  listDiv.innerHTML = '';
+  for (const uid of uids) {
+    const uSnap = await getDoc(doc(db, "users", uid));
+    const uName = uSnap.exists() ? (uSnap.data().name || 'User') : 'User';
+    listDiv.innerHTML += `
+      <div onclick="viewUserProfile('${uid}')" style="padding:8px; background:#161922; border-radius:8px; margin-bottom:6px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+        <span style="color:white; font-size:14px;">@${uName}</span>
+        <span style="color:#a855f7; font-size:12px;">View Profile →</span>
+      </div>
+    `;
+  }
+};
+window.searchUsers = async (keyword) => {
+  const resBox = document.getElementById('userSearchResults');
+  const term = keyword.trim().toLowerCase();
+  
+  if (!term) {
+    resBox.style.display = 'none';
+    resBox.innerHTML = '';
+    return;
+  }
+
+  resBox.style.display = 'block';
+  resBox.innerHTML = '<small style="color:#9aa0a6;">Searching...</small>';
+
+  const snap = await getDocs(collection(db, "users"));
+  let html = '';
+  snap.forEach((docSnap) => {
+    const u = docSnap.data();
+    const uName = u.name || 'User';
+    if (uName.toLowerCase().includes(term) && docSnap.id !== currentUser.uid) {
+      html += `
+        <div onclick="viewUserProfile('${docSnap.id}')" style="padding:10px; background:#0d0f14; border-radius:10px; margin-bottom:6px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; border:1px solid #2c3242;">
+          <span style="color:white; font-weight:bold;">@${uName}</span>
+          <span style="background:linear-gradient(90deg, #9333ea, #c084fc); color:white; padding:4px 10px; border-radius:12px; font-size:12px;">View Profile</span>
+        </div>
+      `;
+    }
+  });
+
+  resBox.innerHTML = html || '<small style="color:#9aa0a6;">Koi user nahi mila.</small>';
+};
+// --- INSTAGRAM-STYLE USERNAME & PASSWORD SYSTEM ---
+window.suggestUsernames = () => {
+  const currentName = (document.getElementById('profName').innerText || 'user').toLowerCase().replace(/[^a-z0-9]/g, '') || 'earnuser';
+  const r1 = Math.floor(10 + Math.random() * 89);
+  const r2 = Math.floor(100 + Math.random() * 899);
+  const list = [
+    `${currentName}_${r1}`,
+    `real_${currentName}`,
+    `${currentName}.official${r2}`
+  ];
+
+  const box = document.getElementById('usernameSuggestions');
+  box.innerHTML = list.map(u => 
+    `<span onclick="document.getElementById('newUsernameInput').value='${u}'" style="background:#161922; border:1px solid #3b2d54; color:#d8b4fe; padding:4px 9px; border-radius:12px; font-size:11px; cursor:pointer;">@${u}</span>`
+  ).join('');
+};
+
+window.updateMyUsername = async () => {
+  const input = document.getElementById('newUsernameInput');
+  let raw = input.value.trim().toLowerCase().replace(/[^a-z0-9._]/g, '');
+  
+  if (raw.length < 3) {
+    return alert("Username kam se kam 3 aksharon ka hona chahiye (sirf letters, numbers, _ ya .)");
+  }
+
+  const usersSnap = await getDocs(collection(db, "users"));
+  let isTaken = false;
+  usersSnap.forEach((docSnap) => {
+    if (docSnap.id !== currentUser.uid && (docSnap.data().name || '').toLowerCase() === raw) {
+      isTaken = true;
+    }
+  });
+
+  if (isTaken) {
+    suggestUsernames();
+    return alert("Ye username (@" + raw + ") pehle se liya ja chuka hai! Neeche diye suggestions me se chunein ya koi alag naam likhein.");
+  }
+
+  await updateDoc(doc(db, "users", currentUser.uid), { name: raw });
+  input.value = '';
+  document.getElementById('usernameSuggestions').innerHTML = '';
+  alert("Badhai ho! Aapka naya username @" + raw + " set ho gaya hai.");
+};
+
+window.changeMyPassword = async () => {
+  const newPass = document.getElementById('newPassInput').value.trim();
+  if (newPass.length < 6) {
+    return alert("Password kam se kam 6 aksharon ka hona chahiye!");
+  }
+  try {
+    await updatePassword(currentUser, newPass);
+    document.getElementById('newPassInput').value = '';
+    alert("Aapka password safaltapoorvak badal gaya hai!");
+  } catch (err) {
+    if (err.code === 'auth/requires-recent-login') {
+      alert("Suraksha ke liye pehle ek baar Logout karke dobara Login karein, fir turant password badlein.");
+    } else {
+      alert("Error: " + err.message);
+    }
+  }
+};
+window.setMyGender = async (g) => {
+  window.userGender = g;
+  await updateDoc(doc(db, "users", currentUser.uid), { gender: g });
+  alert("Gender save ho gaya! Ab EarnUs AI aapse " + (g === 'male' ? "Male (Bhai/Dost)" : "Female") + " ke hisab se baat karega.");
+};
+    
   </script>
 </body>
 </html>
