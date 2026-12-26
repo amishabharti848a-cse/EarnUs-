@@ -151,11 +151,31 @@
         <button class="btn" style="background:#c62828;" onclick="logoutUser()">Logout</button>
       </div>
     </div>
+<div id="aiSec" class="section">
+    <div class="card">
+        <h3 style="color:#a855f7; margin-bottom:10px;">🤖 EarnUs AI Assistant</h3>
+        
+        <div id="aiChatBox" style="height:300px; overflow-y:auto; background:#0d0f14; border:1px solid #262b38; border-radius:12px; padding:12px; margin-bottom:12px; display:flex; flex-direction:column; gap:10px;">
+            <div style="background:#1e293b; color:#e4e4e7; padding:10px 14px; border-radius:12px; align-self:flex-start; max-width:85%; font-size:14px;">
+                नमस्ते! मैं EarnUs AI हूँ। मैं आपकी क्या मदद कर सकता हूँ?
+            </div>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+            <input type="text" id="aiInput" placeholder="यहाँ अपना सवाल लिखें..." style="margin-bottom:0; flex:1;">
+            <button class="btn" onclick="sendAIMessage()" style="width:auto; padding:0 18px; margin-bottom:0;">Send</button>
+        </div>
+    </div>
+</div>
+
     <div class="bottom-nav">
       <button class="nav-btn active" onclick="openTab('feedSec', this)">🏠 Feed</button>
       <button class="nav-btn" onclick="openTab('tasksSec', this)">🎯 Tasks</button>
       <button class="nav-btn" onclick="openTab('walletSec', this)">💰 Wallet</button>
       <button class="nav-btn" onclick="openTab('profileSec', this)">👤 Profile</button>
+      <button class="nav-btn" onclick="openTab('aiSec', this)">🤖 AI</button>
+
+
     </div>
   </div>
   <script type="module">
@@ -353,6 +373,55 @@ window.addComment = async (postId) => {
       await updateDoc(doc(db, "users", currentUser.uid), { coins: increment(-5000) });
       alert("Withdrawal Request submit ho gayi!");
     };
+            window.sendAIMessage = async () => {
+      const input = document.getElementById('aiInput');
+      const chatBox = document.getElementById('aiChatBox');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const userDiv = document.createElement('div');
+      userDiv.style.cssText = "background:#6a11cb; color:#fff; padding:8px 12px; border-radius:10px; margin:5px 0; align-self:flex-end; max-width:80%;";
+      userDiv.textContent = text;
+      chatBox.appendChild(userDiv);
+      input.value = '';
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      const aiDiv = document.createElement('div');
+      aiDiv.style.cssText = "background:#1e293b; color:#fff; padding:8px 12px; border-radius:10px; margin:5px 0; align-self:flex-start; max-width:80%;";
+      aiDiv.textContent = "AI सोच रहा है...";
+      chatBox.appendChild(aiDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      const API_KEY = "AQ.Ab8RN6Ip-d_VzFzdXEMTtQHWbE1yYlSA47BHRsjVANcBehCRBg";
+      const domain = "generativelanguage" + ".googleapis.com";
+      const apiUrl = "https://" + domain + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + API_KEY;
+
+      try {
+        const response = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+                        systemInstruction: {
+              parts: [{ text: "You are the official EarnUs AI Assistant, created specifically for the EarnUs app. Help users understand how to post on the Feed, complete Tasks to earn coins, and manage their Wallet. Always give short, friendly, and helpful answers in clear English (or the user's language). If asked who created you, say you were created for the EarnUs app." }]
+            },
+
+            contents: [{ parts: [{ text: text }] }]
+          })
+        });
+
+        const data = await response.json();
+        if (data.candidates && data.candidates[0]) {
+          aiDiv.textContent = data.candidates[0].content.parts[0].text;
+        } else {
+          aiDiv.textContent = "Error: " + (data.error ? data.error.message : "जवाब नहीं मिला");
+        }
+      } catch (error) {
+        aiDiv.textContent = "Network Error: इंटरनेट या API Key जांचें।";
+      }
+      chatBox.scrollTop = chatBox.scrollHeight;
+    };
+
+      
   </script>
 </body>
 </html>
