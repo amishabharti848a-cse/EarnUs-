@@ -107,6 +107,14 @@
     <div class="header">
       <h2>⚡ EarnUs</h2>
       <div class="coin-badge">🪙 <span id="headerCoins">0</span></div>
+              <div style="display:flex; align-items:center; gap:10px;">
+          <button onclick="openTab('aiSec', this)" style="background:#8b5cf6; color:#fff; border:none; padding:5px 10px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer;">✨ AI</button>
+          <div onclick="toggleNotifications()" style="position:relative; cursor:pointer; font-size:20px; padding:2px 4px;">
+            🔔
+            <span id="notifBadge" style="display:none; position:absolute; top:-2px; right:-2px; background:#ef4444; color:#fff; font-size:10px; font-weight:bold; padding:1px 5px; border-radius:50%;">0</span>
+          </div>
+              </div>
+      
     </div>
     <div id="feedSec" class="section active">
         <!-- User Search Bar -->
@@ -268,17 +276,38 @@
     </div>
   </div>
 </div>
-
-
-    <div class="bottom-nav">
-      <button class="nav-btn active" onclick="openTab('feedSec', this)">🏠 Feed</button>
-      <button class="nav-btn" onclick="openTab('tasksSec', this)">🎯 Tasks</button>
-      <button class="nav-btn" onclick="openTab('walletSec', this)">💰 Wallet</button>
-      <button class="nav-btn" onclick="openTab('profileSec', this)">👤 Profile</button>
-      <button class="nav-btn" onclick="openTab('aiSec', this)">🤖 AI</button>
-
-
+    <!-- Reels & Brand Deals Section -->
+    <div id="reelsSec" class="section">
+      <div class="card">
+        <h3 style="margin-bottom:8px;">🎬 Upload Reel & Brand Collab</h3>
+        <input type="text" id="reelVideoUrl" placeholder="Paste Video URL (.mp4 link)..." style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid #333; background:#0d0f14; color:#fff;">
+        <input type="text" id="reelCaption" placeholder="Write caption or #BrandPromo..." style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid #333; background:#0d0f14; color:#fff;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#fbbf24; margin-bottom:10px;">
+          <input type="checkbox" id="reelSponsored"> Paid Partnership / Brand Promotion
+        </label>
+        <button class="btn" onclick="publishReel()">🚀 Publish Reel (+20 Coins)</button>
+      </div>
+      <div id="reelsFeed"></div>
     </div>
+
+    <!-- Instagram Style Notification Popup -->
+    <div id="notifDrawer" style="display:none; position:fixed; top:62px; right:15px; width:290px; max-height:360px; overflow-y:auto; background:#18181b; border:1px solid #333; border-radius:12px; padding:14px; z-index:9999; box-shadow:0 10px 25px rgba(0,0,0,0.7);">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #27272a; padding-bottom:8px; margin-bottom:8px;">
+        <strong style="font-size:14px;">Notifications</strong>
+        <span onclick="toggleNotifications()" style="cursor:pointer; color:#a1a1aa;">✖</span>
+      </div>
+      <div id="notifList"><p style="color:#71717a; font-size:12px;">No notifications yet.</p></div>
+    </div>
+    
+
+     <div class="bottom-nav">
+      <button class="nav-btn active" onclick="openTab('feedSec', this)">🏠<br>Feed</button>
+      <button class="nav-btn" onclick="openTab('reelsSec', this); loadReels();">🎬<br>Reels</button>
+      <button class="nav-btn" onclick="openTab('tasksSec', this)">💰<br>Earn</button>
+      <button class="nav-btn" onclick="openTab('walletSec', this)">💳<br>Wallet</button>
+      <button class="nav-btn" onclick="openTab('profileSec', this)">👤<br>Profile</button>
+     </div>
+    
   </div>
   <script type="module">
     const u = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4wLw==");
@@ -398,25 +427,63 @@ document.getElementById('btnFemale').style.background = window.userGender === 'f
 
     window.logoutUser = () => signOut(auth);
 
-    window.publishPost = async () => {
-      const text = document.getElementById('postContent').value.trim();
-      if (!text) return alert("Pehle kuch likhein!");
-      const today = new Date().toDateString();
-      const postKey = "posts_" + currentUser.uid + "_" + today;
-      const count = parseInt(localStorage.getItem(postKey) || "0");
-      document.getElementById('postContent').value = '';
-      await addDoc(collection(db, "posts"), {
-        uid: currentUser.uid, author: document.getElementById('profName').innerText,
-        text: text, likes: 0, createdAt: serverTimestamp()
-      });
-      if (count < 3) {
+            window.publishPost = async () => {
+      try {
+        const textEl = document.getElementById('postContent');
+        const text = textEl ? textEl.value.trim() : "";
+        if (!text) return alert("Please write something first!");
+
+        const user = auth.currentUser || currentUser;
+        if (!user) return alert("Session expired. Please log out and log in again!");
+
+        const today = new Date().toDateString();
+        const postKey = "posts_" + user.uid + "_" + today;
+        const count = parseInt(localStorage.getItem(postKey) || "0");
+
+        if (count >= 2) {
+          return alert("Daily limit reached! You can only publish 2 posts per day. Come back tomorrow.");
+        }
+
+        textEl.value = "";
+
+        await addDoc(collection(db, "posts"), {
+          uid: user.uid,
+          author: document.getElementById('profName')?.innerText || "User",
+          text: text,
+          likes: 0,
+          createdAt: new Date()
+        });
+
         localStorage.setItem(postKey, count + 1);
-        await updateDoc(doc(db, "users", currentUser.uid), { coins: increment(10) });
-        alert("Post live ho gayi! +10 Coins mile! (" + (count + 1) + "/3 aaj ke coins)");
-      } else {
-        alert("Post live ho gayi! (Aaj ki 3 coin-posts ki limit poori ho chuki hai)");
+        await updateDoc(doc(db, "users", user.uid), {
+          coins: Number(userCoins || 0) + 10
+        });
+    await addNotification(user.uid, "🎉 Your post is live! +10 Coins earned.");
+        
+        alert(`Post published! You earned +10 Coins (${count + 1}/2 posts today).`);
+      } catch (err) {
+        alert("Post Error: " + err.message);
       }
     };
+    
+          likes: 0,
+          createdAt: new Date()
+        });
+
+        if (count < 3) {
+          localStorage.setItem(postKey, count + 1);
+          await updateDoc(doc(db, "users", user.uid), {
+            coins: Number(userCoins || 0) + 10
+          });
+          alert("Post live ho gayi! +10 Coins mile");
+        } else {
+          alert("Post live ho gayi! (Aaj ki 3 post limit poori ho gayi)");
+        }
+      } catch (err) {
+        alert("Post Error: " + err.message);
+      }
+    };
+    
 
     function loadPosts() {
   const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
@@ -808,6 +875,104 @@ window.setMyGender = async (g) => {
   await updateDoc(doc(db, "users", currentUser.uid), { gender: g });
   alert("Gender save ho gaya! Ab EarnUs AI aapse " + (g === 'male' ? "Male (Bhai/Dost)" : "Female") + " ke hisab se baat karega.");
 };
+    window.toggleNotifications = () => {
+      const box = document.getElementById('notifDrawer');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      document.getElementById('notifBadge').style.display = 'none';
+      loadNotifications();
+    };
+
+    window.addNotification = async (uid, msg) => {
+      if (!uid) return;
+      await addDoc(collection(db, "notifications"), {
+        uid: uid,
+        text: msg,
+        createdAt: new Date()
+      });
+      const badge = document.getElementById('notifBadge');
+      if (badge) {
+        badge.innerText = parseInt(badge.innerText || "0") + 1;
+        badge.style.display = 'inline-block';
+      }
+    };
+
+    window.loadNotifications = async () => {
+      const user = auth.currentUser || currentUser;
+      const list = document.getElementById('notifList');
+      if (!user || !list) return;
+      const snap = await getDocs(collection(db, "notifications"));
+      let html = "";
+      snap.forEach(d => {
+        const n = d.data();
+        if (n.uid === user.uid) {
+          html += `<div style="padding:8px 0; border-bottom:1px solid #27272a; font-size:12px; color:#e4e4e7;">${n.text}</div>`;
+        }
+      });
+      list.innerHTML = html || '<p style="color:#71717a; font-size:12px;">No notifications yet.</p>';
+    };
+
+    window.publishReel = async () => {
+      try {
+        const videoUrl = document.getElementById('reelVideoUrl').value.trim();
+        const caption = document.getElementById('reelCaption').value.trim();
+        const isSponsored = document.getElementById('reelSponsored').checked;
+        const user = auth.currentUser || currentUser;
+        if (!videoUrl) return alert("Please paste a valid video URL!");
+        if (!user) return alert("Please log in first!");
+
+        await addDoc(collection(db, "reels"), {
+          uid: user.uid,
+          author: document.getElementById('profName')?.innerText || "Creator",
+          videoUrl,
+          caption,
+          isSponsored,
+          views: 0,
+          createdAt: new Date()
+        });
+
+        await updateDoc(doc(db, "users", user.uid), {
+          coins: Number(userCoins || 0) + 20
+        });
+
+        document.getElementById('reelVideoUrl').value = "";
+        document.getElementById('reelCaption').value = "";
+        await addNotification(user.uid, "🎬 Reel published! +20 Coins added.");
+        alert("Reel published! +20 Coins earned.");
+        loadReels();
+      } catch (err) {
+        alert("Reel Error: " + err.message);
+      }
+    };
+
+    window.loadReels = async () => {
+      const feed = document.getElementById('reelsFeed');
+      if (!feed) return;
+      feed.innerHTML = "<p style='text-align:center; color:#888;'>Loading Reels...</p>";
+      const snap = await getDocs(collection(db, "reels"));
+      let html = "", count = 0;
+      snap.forEach(d => {
+        const r = d.data();
+        count++;
+        html += `
+          <div class="card" style="margin-bottom:14px;">
+            ${r.isSponsored ? '<span style="background:#eab308; color:#000; font-size:10px; font-weight:bold; padding:2px 8px; border-radius:6px;">Paid Partnership • Brand Promo</span>' : ''}
+            <video src="${r.videoUrl}" controls playsinline style="width:100%; border-radius:10px; max-height:400px; margin-top:8px;"></video>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+              <div><b>@${r.author}</b><p style="font-size:13px; color:#ccc; margin:2px 0;">${r.caption || ''}</p></div>
+              <span style="font-size:12px; color:#4ade80;">👁️ ${r.views || 0} Views</span>
+            </div>
+          </div>`;
+        if (count % 3 === 0) {
+          html += `
+            <div class="card" style="border:1px dashed #38bdf8; text-align:center; background:#0f172a;">
+              <small style="color:#38bdf8; font-weight:bold;">SPONSORED AD</small>
+              <h4 style="margin:6px 0;">Advertise Your Brand Here</h4>
+              <p style="font-size:12px; color:#94a3b8;">Boost your business with EarnUs Creators</p>
+            </div>`;
+        }
+      });
+      feed.innerHTML = html || "<p style='text-align:center; color:#888;'>No reels yet. Be the first to post!</p>";
+    };
     
   </script>
 </body>
