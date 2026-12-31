@@ -466,23 +466,7 @@ document.getElementById('btnFemale').style.background = window.userGender === 'f
       }
     };
     
-          likes: 0,
-          createdAt: new Date()
-        });
-
-        if (count < 3) {
-          localStorage.setItem(postKey, count + 1);
-          await updateDoc(doc(db, "users", user.uid), {
-            coins: Number(userCoins || 0) + 10
-          });
-          alert("Post live ho gayi! +10 Coins mile");
-        } else {
-          alert("Post live ho gayi! (Aaj ki 3 post limit poori ho gayi)");
-        }
-      } catch (err) {
-        alert("Post Error: " + err.message);
-      }
-    };
+          
     
 
     function loadPosts() {
